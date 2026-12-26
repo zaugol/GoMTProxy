@@ -38,10 +38,6 @@ func handleObfuscated2(conn io.Reader, rawConn net.Conn, secret []byte) (*obfusc
 		return nil, 0, err
 	}
 
-	slog.Debug("obfuscated2 header",
-		"header_hex", hex.EncodeToString(header),
-		"has_secret", secret != nil)
-
 	// Reverse copy for encryption direction
 	reversed := make([]byte, 64)
 	for i := 0; i < 64; i++ {
@@ -58,11 +54,6 @@ func handleObfuscated2(conn io.Reader, rawConn net.Conn, secret []byte) (*obfusc
 	decIV := make([]byte, 16)
 	copy(decIV, header[40:56])
 	dec := newAESCTR(decKey[:], decIV)
-
-	slog.Debug("obfuscated2 keys",
-		"decKey", hex.EncodeToString(decKey[:]),
-		"decIV", hex.EncodeToString(decIV),
-		"tail_encrypted", hex.EncodeToString(header[56:64]))
 
 	// Derive encryption key/iv (proxy->client)
 	var encKey [32]byte
@@ -82,13 +73,10 @@ func handleObfuscated2(conn io.Reader, rawConn net.Conn, secret []byte) (*obfusc
 	decrypted := make([]byte, 64)
 	dec.XORKeyStream(decrypted, header)
 
-	slog.Debug("obfuscated2 decrypted tail",
-		"tail_hex", hex.EncodeToString(decrypted[56:64]))
-
 	// Verify connection type is padded intermediate (0xdddddddd)
 	connType := binary.LittleEndian.Uint32(decrypted[56:60])
 	if connType != 0xdddddddd {
-		return nil, 0, fmt.Errorf("invalid connection type: 0x%08x", connType)
+		return nil, 0, fmt.Errorf("invalid connection type")
 	}
 
 	// Extract DC ID

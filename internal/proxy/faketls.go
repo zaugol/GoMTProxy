@@ -6,7 +6,6 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/binary"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -360,12 +359,6 @@ func (c *fakeTLSConn) Read(b []byte) (int, error) {
 	payload := make([]byte, payloadLen)
 	if _, err := io.ReadFull(c.Conn, payload); err != nil {
 		return 0, err
-	}
-
-	if payloadLen > 0 && payloadLen <= 64 {
-		slog.Debug("fakeTLS record payload", "hex", hex.EncodeToString(payload))
-	} else if payloadLen > 64 {
-		slog.Debug("fakeTLS record payload (first 64 bytes)", "hex", hex.EncodeToString(payload[:64]))
 	}
 
 	// Skip non-application data records

@@ -124,7 +124,7 @@ func (s *Server) handleConnection(ctx context.Context, conn net.Conn) {
 		slog.Debug("detected fake TLS connection", "remote", remote)
 		matchedUser, clientConn, dcID, err = s.handleFakeTLS(conn, buf)
 	} else {
-		slog.Debug("detected raw obfuscated2 connection", "remote", remote, "firstByte", fmt.Sprintf("0x%02x", buf[0]))
+		slog.Debug("detected raw obfuscated2 connection", "remote", remote)
 		matchedUser, clientConn, dcID, err = s.handleRawObfuscated(conn, buf)
 	}
 
@@ -197,7 +197,7 @@ func (s *Server) handleFakeTLS(conn net.Conn, firstByte []byte) (*user.User, net
 		return nil, nil, 0, fmt.Errorf("parse ClientHello: %w", err)
 	}
 
-	slog.Debug("parsed ClientHello", "remote", remote, "sni", ch.sni, "sessionIDLen", len(ch.sessionID))
+	slog.Debug("parsed ClientHello", "remote", remote)
 
 	// Try each user's secret
 	var matchedUser *user.User
